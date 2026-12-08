@@ -561,6 +561,4 @@ For issue claiming, branches, commits, pull requests, and review rules, read [CO
 
 ---
 
-**Built with ❤️ by the OpenCode community at GeekHaven, IIITA.**
-
-Let's plan better journeys and build together!
+**Let's plan better journeys and build together!**
