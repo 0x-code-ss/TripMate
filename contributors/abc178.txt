@@ -1,0 +1,9 @@
+#example contributor details
+
+Name: Abc Xyz
+College: IIIT Allahabad
+Roll number: IIT2025xxx
+Branch: IT
+Year: 2nd Year
+GitHub Username: abc178
+One survival tip for your campus (optional): Stay up late at night 😴
