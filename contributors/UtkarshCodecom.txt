@@ -1,0 +1,7 @@
+Name: Utkarsh Kumar
+College: IIIT Allahabad
+Roll number: BDI2026007
+Branch: Dual Degree IT
+Year: 1st Year
+GitHub Username: UtkarshCodecom
+One survival tip for your campus (optional): Keep a small friend circle of 2-3 people, get involved in labs and clubs, and do things beyond academics and CP.
