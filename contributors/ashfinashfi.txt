@@ -1,7 +1,0 @@
-Name: Ashfin Prem
-College: University College of Engineering, Trivandrum
-Roll number: 41523404045
-Branch: Computer Science and Engineering
-Year: 4th Year
-GitHub Username: ashfinashfi
-One survival tip for your campus (optional): Keep a compact umbrella in your backpack year-round and bookmark offline maps of lab blocks before exam week.
