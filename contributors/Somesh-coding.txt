@@ -1,0 +1,6 @@
+Name: Somesh Kumar Singh
+College: IIIT Una
+Roll number: 24364
+Branch: IT
+Year: 3rd year
+GitHub Username: Somesh-coding
