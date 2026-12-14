@@ -1,11 +1,18 @@
 import { Image } from "expo-image";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Animated,
   Modal,
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -101,11 +108,16 @@ export default function ExploreScreen() {
   const colors = theme[useColorScheme() === "dark" ? "dark" : "light"];
   const [category, setCategory] = useState<Category>("All");
   const [hoveredCategory, setHoveredCategory] = useState<Category | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("loading");
   const [places, setPlaces] = useState<Place[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [intro] = useState(() => new Animated.Value(0));
+  const [heroHover] = useState(() => new Animated.Value(0));
+  const [heroHovered, setHeroHovered] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const sectionY = useRef(0);
   const hydrated = useSyncExternalStore(subscribe, client, server);
   const isWide = width >= 760;
   const cardWidth: `${number}%` =
@@ -145,6 +157,13 @@ export default function ExploreScreen() {
     setQuery("");
     setCategory("All");
   };
+  const animateHero = (toValue: number) =>
+    Animated.spring(heroHover, {
+      toValue,
+      useNativeDriver: Platform.OS !== "web",
+      friction: 8,
+      tension: 65,
+    }).start();
 
   if (!hydrated)
     return <View style={{ flex: 1, backgroundColor: colors.background }} />;
@@ -152,6 +171,7 @@ export default function ExploreScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
+        ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.page,
@@ -191,12 +211,49 @@ export default function ExploreScreen() {
               Find the little places that make a journey unforgettable.
             </Text>
           </View>
-          <View style={styles.hero}>
-            <Image
-              source={mockPlaces[3].image}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Explore attractions"
+            onPress={() => {
+              setCategory("Attractions");
+              scrollRef.current?.scrollTo({
+                y: Math.max(0, sectionY.current - 12),
+                animated: true,
+              });
+            }}
+            onHoverIn={() => {
+              setHeroHovered(true);
+              animateHero(1);
+            }}
+            onHoverOut={() => {
+              setHeroHovered(false);
+              animateHero(0);
+            }}
+            onPressIn={() => animateHero(0.6)}
+            onPressOut={() => animateHero(heroHovered ? 1 : 0)}
+            style={styles.hero}
+          >
+            <Animated.View
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  transform: [
+                    {
+                      scale: heroHover.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 1.08],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <Image
+                source={mockPlaces[3].image}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
+            </Animated.View>
             <View style={[StyleSheet.absoluteFill, styles.heroShade]} />
             <View style={styles.heroContent}>
               <Text style={styles.heroLabel}>✦ GO SOMEWHERE NEW</Text>
@@ -206,10 +263,32 @@ export default function ExploreScreen() {
               <Text style={styles.heroDescription}>
                 A collection of places to make your own.
               </Text>
+              <Animated.View
+                style={[
+                  styles.heroCta,
+                  {
+                    transform: [
+                      {
+                        translateX: heroHover.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [0, 7],
+                        }),
+                      },
+                    ],
+                  },
+                ]}
+              >
+                <Text style={styles.heroCtaText}>Explore attractions →</Text>
+              </Animated.View>
             </View>
-          </View>
+          </Pressable>
         </Animated.View>
-        <View style={styles.sectionHeader}>
+        <View
+          style={styles.sectionHeader}
+          onLayout={(event) => {
+            sectionY.current = event.nativeEvent.layout.y;
+          }}
+        >
           <View>
             <Text style={[styles.sectionEyebrow, { color: colors.accent }]}>
               MADE FOR EXPLORING
@@ -225,7 +304,11 @@ export default function ExploreScreen() {
         <View
           style={[
             styles.search,
-            { backgroundColor: colors.surface, borderColor: colors.border },
+            {
+              backgroundColor: colors.surface,
+              borderColor: searchFocused ? colors.accent : colors.border,
+              shadowOpacity: searchFocused ? 0.12 : 0,
+            },
           ]}
         >
           <Text style={[styles.searchIcon, { color: colors.accent }]}>⌕</Text>
@@ -235,6 +318,8 @@ export default function ExploreScreen() {
             placeholderTextColor={colors.muted}
             value={query}
             onChangeText={setQuery}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
             returnKeyType="search"
             style={[styles.searchInput, { color: colors.ink }]}
           />
@@ -274,6 +359,13 @@ export default function ExploreScreen() {
                   borderColor:
                     item === category ? colors.accent : colors.border,
                   opacity: pressed ? 0.7 : 1,
+                  transform: [
+                    {
+                      translateY:
+                        hoveredCategory === item && item !== category ? -3 : 0,
+                    },
+                  ],
+                  elevation: hoveredCategory === item ? 3 : 0,
                 },
               ]}
             >
@@ -296,10 +388,11 @@ export default function ExploreScreen() {
           <PlacesState kind="empty" colors={colors} onRetry={reset} />
         ) : (
           <View style={styles.grid}>
-            {filtered.map((place) => (
+            {filtered.map((place, index) => (
               <PlaceCard
                 key={place.id}
                 place={place}
+                index={index}
                 colors={colors}
                 width={cardWidth}
                 onOpen={setSelectedId}
@@ -416,6 +509,15 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   heroDescription: { color: "#EDF5EE", fontSize: 14, marginTop: 8 },
+  heroCta: {
+    alignSelf: "flex-start",
+    marginTop: 18,
+    borderRadius: 100,
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+  },
+  heroCtaText: { color: "#18302E", fontSize: 12, fontWeight: "800" },
   sectionHeader: {
     marginTop: 51,
     marginBottom: 22,
@@ -445,6 +547,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 17,
     gap: 10,
+    shadowColor: "#157367",
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
   },
   searchIcon: { fontSize: 27, lineHeight: 30 },
   searchInput: { flex: 1, fontSize: 14 },
