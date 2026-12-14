@@ -1,0 +1,7 @@
+﻿Name: Akshan
+College: IIIT Allahabad
+Roll number: IIB2025003
+Branch: ITBI
+Year: 2nd Year
+GitHub Username: akshan-14
+One survival tip for your campus (optional): Stay consistent with DSA, manage your deadlines and get enough sleep.

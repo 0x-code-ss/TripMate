@@ -1,0 +1,7 @@
+Name: Sanjai Gopal
+College: Sri Krishna College of Engineering and Technology
+Roll number: 25AD212
+Branch: B.Tech AIDS
+Year: 1st Year
+GitHub Username: Sanjai-Gopal
+One survival tip for your campus (optional): Stay consistent with daily coding and ship small improvements every day.
