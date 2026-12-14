@@ -1,0 +1,7 @@
+Name: Lalit Kumar Singh
+College: BMS Institute of Technology & Management, Bengaluru
+Roll number: 18
+Branch: CSE (AI/ML)
+Year: 2nd Year
+GitHub Username: lalit71718-bit
+One survival tip for your campus (optional): Participate in multiple hackathons.
