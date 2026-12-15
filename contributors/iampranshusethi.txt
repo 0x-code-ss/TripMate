@@ -1,0 +1,7 @@
+Name: Pranshu Sethi
+College: IIIT Allahabad
+Roll Number: IIT2025283
+Branch: Information Technology (IT)
+Year: 2nd Year
+GitHub Username: iampranshusethi
+About myself: 2nd-year IT student at IIIT Allahabad, getting into open source through OpenCode '26. Usually listening to music when I'm not coding.
