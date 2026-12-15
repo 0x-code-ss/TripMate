@@ -1,0 +1,7 @@
+﻿Name: Raghul Jaganathan
+College: R.M.K. College of Engineering and Technology
+Roll Number:111625102167
+Branch:CSE
+Year: 2nd Year
+GitHub Username: raghul-2403
+About myself: 2nd-year CSE undergraduate and IIT Madras BS Data Science student focused on full-stack web development and cloud computing.
