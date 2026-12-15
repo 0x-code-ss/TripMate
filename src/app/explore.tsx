@@ -17,11 +17,11 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PlaceCard } from "@/components/places/PlaceCard";
+import { useThemeMode } from "@/context/theme-mode";
 import {
   categories,
   mockPlaces,
@@ -105,10 +105,12 @@ function PlacesState({
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const colors = theme[useColorScheme() === "dark" ? "dark" : "light"];
+  const { colorMode, toggleColorMode } = useThemeMode();
+  const colors = theme[colorMode];
   const [category, setCategory] = useState<Category>("All");
   const [hoveredCategory, setHoveredCategory] = useState<Category | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [modeHovered, setModeHovered] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("loading");
   const [places, setPlaces] = useState<Place[]>([]);
@@ -181,12 +183,35 @@ export default function ExploreScreen() {
           },
         ]}
       >
-        <Text style={[styles.brand, { color: colors.accent }]}>
-          ✳ TRIPMATE{" "}
-          <Text style={{ color: colors.muted, fontWeight: "500" }}>
-            / EXPLORE
+        <View style={styles.topBar}>
+          <Text style={[styles.brand, { color: colors.accent }]}>
+            ✳ TRIPMATE{" "}
+            <Text style={{ color: colors.muted, fontWeight: "500" }}>
+              / EXPLORE
+            </Text>
           </Text>
-        </Text>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel="Dark mode"
+            accessibilityState={{ checked: colorMode === "dark" }}
+            onPress={toggleColorMode}
+            onHoverIn={() => setModeHovered(true)}
+            onHoverOut={() => setModeHovered(false)}
+            style={({ pressed }) => [
+              styles.modeToggle,
+              {
+                backgroundColor: modeHovered ? colors.pale : colors.surface,
+                borderColor: modeHovered ? colors.accent : colors.border,
+                opacity: pressed ? 0.75 : 1,
+                transform: [{ translateY: modeHovered ? -2 : 0 }],
+              },
+            ]}
+          >
+            <Text style={[styles.modeToggleText, { color: colors.ink }]}>
+              {colorMode === "dark" ? "☾ Dark" : "☀ Light"}
+            </Text>
+          </Pressable>
+        </View>
         <Animated.View
           style={{
             opacity: intro,
@@ -465,11 +490,27 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 24,
   },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginBottom: 48,
+  },
   brand: {
     fontSize: 12,
     letterSpacing: 1.5,
     fontWeight: "800",
-    marginBottom: 48,
+  },
+  modeToggle: {
+    borderWidth: 1,
+    borderRadius: 100,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  modeToggleText: {
+    fontSize: 12,
+    fontWeight: "800",
   },
   headingWrap: { marginBottom: 27 },
   eyebrow: {
