@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -12,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SavedPlaceCard } from "@/components/saved/SavedPlaceCard";
 import { useThemeMode } from "@/context/theme-mode";
 import { mockPlaces, type Place } from "@/features/places/mockPlaces";
 
@@ -36,57 +36,14 @@ const theme = {
   },
 };
 
-type SavedPlaceCardProps = {
-  place: Place;
-  width: `${number}%`;
-  onRemove: (id: Place["id"]) => void;
-};
-
-function SavedPlaceCard({ place, width, onRemove }: SavedPlaceCardProps) {
-  const { colorMode } = useThemeMode();
-  const colors = theme[colorMode];
-
-  return (
-    <View
-      style={[
-        styles.panel,
-        { width, backgroundColor: colors.surface, borderColor: colors.border },
-      ]}
-    >
-      <Image
-        source={place.image}
-        style={styles.image}
-        contentFit="cover"
-        transition={250}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Remove ${place.name} from saved places`}
-        onPress={() => onRemove(place.id)}
-        style={({ pressed }) => [styles.favorite, pressed && styles.pressed]}
-      >
-        <Text style={styles.heart}>♥</Text>
-      </Pressable>
-      <View style={styles.body}>
-        <Text style={[styles.category, { color: colors.accent }]}>
-          {place.category.toUpperCase()}
-        </Text>
-        <Text style={[styles.name, { color: colors.ink }]}>{place.name}</Text>
-        <Text style={[styles.location, { color: colors.muted }]}>
-          ⌖ {place.location}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 export default function SavedScreen() {
   const { colorMode, toggleColorMode } = useThemeMode();
   const colors = theme[colorMode];
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const cardWidth = width >= 1120 ? "31.8%" : width >= 760 ? "48.5%" : "100%";
-  const [places, setPlaces] = useState(() => mockPlaces.slice(0, 6));
+  const threeColumns = width >= 1120;
+  const cardWidth = threeColumns ? "31.8%" : width >= 760 ? "48.5%" : "100%";
+  const [places, setPlaces] = useState(mockPlaces);
 
   function removePlace(id: Place["id"]) {
     setPlaces((current) => current.filter((place) => place.id !== id));
@@ -139,12 +96,13 @@ export default function SavedScreen() {
 
       {places.length ? (
         <View
-          style={[styles.grid, { columnGap: width >= 1120 ? "2.3%" : "3%" }]}
+          style={[styles.grid, { columnGap: threeColumns ? "2.3%" : "3%" }]}
         >
           {places.map((place) => (
             <SavedPlaceCard
               key={place.id}
               place={place}
+              colors={colors}
               width={cardWidth}
               onRemove={removePlace}
             />
@@ -153,7 +111,6 @@ export default function SavedScreen() {
       ) : (
         <View
           style={[
-            styles.panel,
             styles.empty,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
@@ -220,31 +177,14 @@ const styles = StyleSheet.create({
   },
   subtitle: { fontSize: 16, lineHeight: 25, marginTop: 5, marginBottom: 27 },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 19 },
-  panel: { borderRadius: 18, borderWidth: 1, overflow: "hidden" },
-  image: { height: 170, width: "100%" },
-  favorite: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 22,
-    backgroundColor: "#FFFFFF",
-  },
   pressed: { opacity: 0.75, transform: [{ scale: 0.96 }] },
-  heart: { fontSize: 24, color: "#157367" },
-  body: { padding: 19 },
-  category: {
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1.7,
-    marginBottom: 8,
+  empty: {
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: "center",
+    paddingVertical: 58,
+    paddingHorizontal: 20,
   },
-  name: { fontSize: 21, lineHeight: 27, fontWeight: "800" },
-  location: { fontSize: 13, marginTop: 5 },
-  empty: { alignItems: "center", paddingVertical: 58, paddingHorizontal: 20 },
   emptyIcon: {
     width: 64,
     lineHeight: 64,
