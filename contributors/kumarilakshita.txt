@@ -1,0 +1,7 @@
+Name: Lakshita Kumari
+College: KIIT University
+Roll Number: 25051830
+Branch: Computer Science and Engineering (CSE)
+Year: 2nd Year
+GitHub Username: kumarilakshita
+About myself: Second-year CSE student who loves building small tools, breaking things on purpose to learn how they work, and contributing to open source.
