@@ -43,6 +43,11 @@ export default function AppTabs() {
           <TabTrigger name="profile" href="/profile" asChild>
             <TabButton>Profile</TabButton>
           </TabTrigger>
+
+          {/* Not a tab, but a route with no trigger redirects to the first tab. */}
+          <TabTrigger name="place/[id]" href="/place/[id]" asChild>
+            <Pressable style={styles.hiddenTrigger} />
+          </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
@@ -128,6 +133,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  hiddenTrigger: {
+    display: 'none',
   },
 
   pressed: {

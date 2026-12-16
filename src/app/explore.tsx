@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import {
   useEffect,
   useMemo,
@@ -8,7 +9,6 @@ import {
 } from "react";
 import {
   Animated,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -27,30 +27,14 @@ import {
   mockPlaces,
   type Place,
 } from "@/features/places/mockPlaces";
+import {
+  placeTheme,
+  type PlaceThemeColors,
+} from "@/features/places/placeTheme";
 
 type Category = (typeof categories)[number];
 type Status = "loading" | "ready" | "error";
-const theme = {
-  light: {
-    background: "#F7F8F5",
-    surface: "#FFFFFF",
-    ink: "#18302E",
-    muted: "#687B76",
-    border: "#E3EAE5",
-    accent: "#157367",
-    pale: "#EAF4EF",
-  },
-  dark: {
-    background: "#111D1B",
-    surface: "#1C2B28",
-    ink: "#F5F8F3",
-    muted: "#A9BAB3",
-    border: "#344640",
-    accent: "#8ED5BD",
-    pale: "#294139",
-  },
-};
-type Colors = typeof theme.light;
+type Colors = PlaceThemeColors;
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
@@ -106,7 +90,7 @@ export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { colorMode, toggleColorMode } = useThemeMode();
-  const colors = theme[colorMode];
+  const colors = placeTheme[colorMode];
   const [category, setCategory] = useState<Category>("All");
   const [hoveredCategory, setHoveredCategory] = useState<Category | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -114,7 +98,6 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status>("loading");
   const [places, setPlaces] = useState<Place[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [intro] = useState(() => new Animated.Value(0));
   const [heroHover] = useState(() => new Animated.Value(0));
   const [heroHovered, setHeroHovered] = useState(false);
@@ -153,8 +136,12 @@ export default function ExploreScreen() {
       ),
     [places, category, query],
   );
-  // A future Place Details route can use this stable ID as its route parameter.
-  const selectedPlace = places.find((place) => place.id === selectedId);
+  const openPlace = (id: string) => {
+    router.push({
+      pathname: "/place/[id]",
+      params: { id },
+    });
+  };
   const reset = () => {
     setQuery("");
     setCategory("All");
@@ -420,7 +407,7 @@ export default function ExploreScreen() {
                 index={index}
                 colors={colors}
                 width={cardWidth}
-                onOpen={setSelectedId}
+                onOpen={openPlace}
               />
             ))}
           </View>
@@ -429,56 +416,6 @@ export default function ExploreScreen() {
           Discover your kind of place. ✳
         </Text>
       </ScrollView>
-      <Modal
-        visible={selectedPlace != null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSelectedId(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            accessibilityLabel="Close place details"
-            onPress={() => setSelectedId(null)}
-          />
-          {selectedPlace && (
-            <View
-              style={[styles.modalPanel, { backgroundColor: colors.surface }]}
-            >
-              <Image
-                source={selectedPlace.image}
-                style={styles.modalImage}
-                contentFit="cover"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close place details"
-                onPress={() => setSelectedId(null)}
-                style={styles.modalClose}
-              >
-                <Text style={styles.modalCloseText}>✕</Text>
-              </Pressable>
-              <View style={styles.modalBody}>
-                <Text style={[styles.modalCategory, { color: colors.accent }]}>
-                  {selectedPlace.category.toUpperCase()}
-                </Text>
-                <Text style={[styles.modalTitle, { color: colors.ink }]}>
-                  {selectedPlace.name}
-                </Text>
-                <Text style={[styles.modalLocation, { color: colors.muted }]}>
-                  ⌖ {selectedPlace.location}
-                </Text>
-                <Text style={[styles.modalDescription, { color: colors.ink }]}>
-                  {selectedPlace.description}
-                </Text>
-                <Text style={[styles.mockNote, { color: colors.muted }]}>
-                  Sample place · Details coming soon
-                </Text>
-              </View>
-            </View>
-          )}
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -628,36 +565,4 @@ const styles = StyleSheet.create({
   },
   stateButtonText: { fontSize: 13, fontWeight: "800" },
   footer: { textAlign: "center", fontSize: 12, marginTop: 40 },
-  modalBackdrop: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-    backgroundColor: "rgba(7, 24, 20, 0.66)",
-  },
-  modalPanel: {
-    width: "100%",
-    maxWidth: 540,
-    borderRadius: 20,
-    overflow: "hidden",
-  },
-  modalImage: { width: "100%", height: 230 },
-  modalClose: {
-    position: "absolute",
-    top: 15,
-    right: 15,
-    width: 35,
-    height: 35,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  modalCloseText: { color: "#18302E", fontSize: 15, fontWeight: "800" },
-  modalBody: { padding: 25 },
-  modalCategory: { fontSize: 11, fontWeight: "800", letterSpacing: 1.7 },
-  modalTitle: { fontSize: 29, fontWeight: "800", marginTop: 6 },
-  modalLocation: { fontSize: 14, marginTop: 3 },
-  modalDescription: { fontSize: 15, lineHeight: 24, marginTop: 19 },
-  mockNote: { fontSize: 12, marginTop: 21 },
 });
