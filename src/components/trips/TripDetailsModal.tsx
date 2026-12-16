@@ -1,13 +1,5 @@
 import { Image } from "expo-image";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import type { TripsThemeColors } from "@/components/trips/TripCard";
 import type { Trip } from "@/data/mockTrips";
 
@@ -26,13 +18,6 @@ export function TripDetailsModal({
   onExplore,
   onSaved,
 }: Props) {
-  const { height } = useWindowDimensions();
-  const panelMaxHeight = Math.min(
-    Math.round(height * 0.9),
-    Math.max(height - 48, 240),
-  );
-  const imageHeight = height < 700 ? 132 : 210;
-
   return (
     <Modal
       visible={trip != null}
@@ -47,15 +32,10 @@ export function TripDetailsModal({
           onPress={onClose}
         />
         {trip && (
-          <View
-            style={[
-              styles.panel,
-              { backgroundColor: colors.surface, maxHeight: panelMaxHeight },
-            ]}
-          >
+          <View style={[styles.panel, { backgroundColor: colors.surface }]}>
             <Image
               source={trip.image}
-              style={[styles.image, { height: imageHeight }]}
+              style={styles.image}
               contentFit="cover"
             />
             <Pressable
@@ -66,11 +46,7 @@ export function TripDetailsModal({
             >
               <Text style={styles.closeText}>✕</Text>
             </Pressable>
-            <ScrollView
-              style={styles.scrollBody}
-              contentContainerStyle={styles.body}
-              nestedScrollEnabled
-            >
+            <View style={styles.body}>
               <View style={styles.topMeta}>
                 <Text style={[styles.status, { color: colors.accent }]}>
                   {trip.status.toUpperCase()} · {trip.duration.toUpperCase()}
@@ -101,9 +77,7 @@ export function TripDetailsModal({
                 <Text
                   style={[styles.highlightsLabel, { color: colors.accent }]}
                 >
-                  {trip.category === "past"
-                    ? "TRIP HIGHLIGHTS"
-                    : "PLANNED STOPS"}
+                  {trip.category === "past" ? "TRIP HIGHLIGHTS" : "PLANNED STOPS"}
                 </Text>
                 {trip.highlights.map((item) => (
                   <Text
@@ -125,10 +99,7 @@ export function TripDetailsModal({
                   style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                 >
                   <Text
-                    style={[
-                      styles.primaryBtnText,
-                      { color: colors.background },
-                    ]}
+                    style={[styles.primaryBtnText, { color: colors.background }]}
                   >
                     Explore places →
                   </Text>
@@ -147,14 +118,12 @@ export function TripDetailsModal({
                     },
                   ]}
                 >
-                  <Text
-                    style={[styles.secondaryBtnText, { color: colors.ink }]}
-                  >
+                  <Text style={[styles.secondaryBtnText, { color: colors.ink }]}>
                     Saved places
                   </Text>
                 </Pressable>
               </View>
-            </ScrollView>
+            </View>
           </View>
         )}
       </View>
@@ -178,6 +147,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: "100%",
+    height: 210,
   },
   closeButton: {
     position: "absolute",
@@ -194,11 +164,6 @@ const styles = StyleSheet.create({
     color: "#18302E",
     fontSize: 15,
     fontWeight: "800",
-  },
-  scrollBody: {
-    width: "100%",
-    flexShrink: 1,
-    minHeight: 0,
   },
   body: {
     padding: 24,
