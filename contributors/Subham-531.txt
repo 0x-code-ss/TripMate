@@ -1,0 +1,7 @@
+Name: Subham Kumar
+College: Chandigarh University
+Roll Number: 25BCS10111
+Branch: Computer Science and Engineering (CSE)
+Year: 2nd Year
+GitHub Username: Subham-531
+About myself: B.Tech CSE student building full-stack projects and contributing to open source.
