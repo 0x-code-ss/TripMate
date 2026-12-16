@@ -287,7 +287,10 @@ export default function HomeScreen() {
                   colors={colors}
                   width={cardWidth}
                   index={index}
-                  onOpen={() => router.push("/explore")}
+                  onOpen={(id) => router.push({
+                        pathname: "/place/[id]",
+                        params: { id },
+                      })}
                 />
               ))}
             </View>
