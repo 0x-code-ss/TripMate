@@ -13,7 +13,6 @@ type SavedPlaceCardProps = {
     muted: string;
   };
   width: `${number}%`;
-  onOpen: (id: Place["id"]) => void;
   onRemove: (id: Place["id"]) => void;
 };
 
@@ -21,7 +20,6 @@ export function SavedPlaceCard({
   place,
   colors,
   width,
-  onOpen,
   onRemove,
 }: SavedPlaceCardProps) {
   return (
@@ -31,28 +29,12 @@ export function SavedPlaceCard({
         { width, backgroundColor: colors.surface, borderColor: colors.border },
       ]}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Open ${place.name} details, ${place.category}, ${place.location}`}
-        onPress={() => onOpen(place.id)}
-        style={({ pressed }) => [styles.content, pressed && styles.pressed]}
-      >
-        <Image
-          source={place.image}
-          style={styles.image}
-          contentFit="cover"
-          transition={250}
-        />
-        <View style={styles.body}>
-          <Text style={[styles.category, { color: colors.accent }]}>
-            {place.category.toUpperCase()}
-          </Text>
-          <Text style={[styles.name, { color: colors.ink }]}>{place.name}</Text>
-          <Text style={[styles.location, { color: colors.muted }]}>
-            ⌖ {place.location}
-          </Text>
-        </View>
-      </Pressable>
+      <Image
+        source={place.image}
+        style={styles.image}
+        contentFit="cover"
+        transition={250}
+      />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Remove ${place.name} from saved places`}
@@ -61,13 +43,21 @@ export function SavedPlaceCard({
       >
         <Text style={styles.heart}>♥</Text>
       </Pressable>
+      <View style={styles.body}>
+        <Text style={[styles.category, { color: colors.accent }]}>
+          {place.category.toUpperCase()}
+        </Text>
+        <Text style={[styles.name, { color: colors.ink }]}>{place.name}</Text>
+        <Text style={[styles.location, { color: colors.muted }]}>
+          ⌖ {place.location}
+        </Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   panel: { borderRadius: 18, borderWidth: 1, overflow: "hidden" },
-  content: { flexGrow: 1 },
   image: { height: 170, width: "100%" },
   favorite: {
     position: "absolute",
