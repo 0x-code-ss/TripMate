@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import {
   Platform,
   Pressable,
@@ -13,7 +12,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SavedPlaceCard } from "@/components/saved/SavedPlaceCard";
 import { useThemeMode } from "@/context/theme-mode";
-import { mockPlaces, type Place } from "@/features/places/mockPlaces";
+import { mockPlaces } from "@/features/places/mockPlaces";
+import { removeSavedPlace, useSavedPlaceIds } from "@/features/places/savedPlaces";
 
 const theme = {
   light: {
@@ -43,10 +43,11 @@ export default function SavedScreen() {
   const { width } = useWindowDimensions();
   const threeColumns = width >= 1120;
   const cardWidth = threeColumns ? "31.8%" : width >= 760 ? "48.5%" : "100%";
-  const [places, setPlaces] = useState(mockPlaces);
+  const savedIds = useSavedPlaceIds();
+  const places = mockPlaces.filter((place) => savedIds.has(place.id));
 
-  function removePlace(id: Place["id"]) {
-    setPlaces((current) => current.filter((place) => place.id !== id));
+  function openPlace(id: string) {
+    router.push({ pathname: "/place/[id]", params: { id } });
   }
 
   return (
@@ -104,7 +105,8 @@ export default function SavedScreen() {
               place={place}
               colors={colors}
               width={cardWidth}
-              onRemove={removePlace}
+              onOpen={openPlace}
+              onRemove={removeSavedPlace}
             />
           ))}
         </View>
