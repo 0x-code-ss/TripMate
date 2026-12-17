@@ -31,15 +31,7 @@ export function toggleSavedPlace(id: string) {
   emitChange();
 }
 
-export function removeSavedPlace(id: string) {
-  if (savedIds.has(id)) toggleSavedPlace(id);
-}
-
-export function useSavedPlaceIds(): ReadonlySet<string> {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-}
-
 export function useIsPlaceSaved(id: string | undefined) {
-  const ids = useSavedPlaceIds();
-  return id ? ids.has(id) : false;
+  const current = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return id ? current.has(id) : false;
 }
